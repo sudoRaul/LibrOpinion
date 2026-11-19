@@ -179,7 +179,7 @@ flowchart LR
 
 - GitHub: [@sudoRaul](https://github.com/sudoRaul)
 - Email: rrodfer05@gmail.com
-- LinkedIn: [Raúl Rodríguez Fernández](https://www.linkedin.com/in/ra%C3%BAl-rodr%C3%ADguez-fern%C3%A1ndez-393b05339/)
+- LinkedIn: [Raúl Rodríguez Fernández](https://www.linkedin.com/in/raulrodriguezfernandez/)
 
 ---
 
