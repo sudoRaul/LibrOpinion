@@ -51,23 +51,25 @@ function start() {
         if (row.quote_id && row.user_id !== myId) likes.bump(row.quote_id, -1)
       },
     )
-    // Comentarios de otros: subo el contador (y recargo la lista si está abierta).
+    // Comentarios de otros: subo el contador (y lo añado a la lista si está abierta).
     .on(
       'postgres_changes',
       { event: 'INSERT', schema: 'public', table: 'comments' },
       (payload) => {
-        const row = payload.new as { user_id: string; quote_id: string }
-        if (row.user_id !== myId) comments.applyRemoteInsert(row.quote_id)
+        const row = payload.new as { id: string; user_id: string; quote_id: string }
+        if (row.user_id !== myId) void comments.applyRemoteInsert(row.quote_id, row.id)
       },
     )
-    // Comentario borrado por otro: bajo el contador (y recargo la lista si está
-    // abierta). Requiere REPLICA IDENTITY FULL en `comments` para traer quote_id.
+    // Comentario borrado por otro: bajo el contador (y lo quito de la lista si
+    // está abierta). Requiere REPLICA IDENTITY FULL en `comments` para traer quote_id.
     .on(
       'postgres_changes',
       { event: 'DELETE', schema: 'public', table: 'comments' },
       (payload) => {
-        const row = payload.old as { user_id?: string; quote_id?: string }
-        if (row.quote_id && row.user_id !== myId) comments.applyRemoteDelete(row.quote_id)
+        const row = payload.old as { id?: string; user_id?: string; quote_id?: string }
+        if (row.id && row.quote_id && row.user_id !== myId) {
+          comments.applyRemoteDelete(row.quote_id, row.id)
+        }
       },
     )
     // Cita editada por otro: refresco la que ya tengo en el feed.

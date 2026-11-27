@@ -138,7 +138,8 @@
       "titleFollowing": "Discover the community",
       "titleNoFollows": "You're not following anyone yet",
       "subtitleFollowing": "Recent quotes from other readers you might want to follow.",
-      "subtitleNoFollows": "In the meantime, take a look at what the community is sharing."
+      "subtitleNoFollows": "In the meantime, take a look at what the community is sharing.",
+      "end": "No more community quotes for now."
     },
     "empty": {
       "title": "Your feed is empty",
@@ -174,7 +175,10 @@
       "delete": "Delete",
       "report": "Report",
       "you": "You",
-      "error": "Couldn't post the comment."
+      "error": "Couldn't post the comment.",
+      "loadOlder": "View earlier comments",
+      "loadOlderCount": "View {count} earlier comment | View {count} earlier comments",
+      "loadingOlder": "Loading…"
     }
   },
   "endOfList": {
@@ -259,6 +263,8 @@
   "notifications": {
     "title": "Notifications",
     "markAllRead": "Mark all as read",
+    "loadMore": "Show more",
+    "loadingMore": "Loading…",
     "empty": "You don't have any notifications yet.",
     "accept": "Accept",
     "reject": "Decline",

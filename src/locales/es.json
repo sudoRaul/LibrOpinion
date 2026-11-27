@@ -138,7 +138,8 @@
       "titleFollowing": "Descubre la comunidad",
       "titleNoFollows": "Aún no sigues a nadie",
       "subtitleFollowing": "Citas recientes de otros lectores que quizá quieras seguir.",
-      "subtitleNoFollows": "Mientras tanto, echa un vistazo a lo que comparte la comunidad."
+      "subtitleNoFollows": "Mientras tanto, echa un vistazo a lo que comparte la comunidad.",
+      "end": "No hay más citas de la comunidad por ahora."
     },
     "empty": {
       "title": "Tu feed está en blanco",
@@ -174,7 +175,10 @@
       "delete": "Eliminar",
       "report": "Reportar",
       "you": "Tú",
-      "error": "No se pudo publicar el comentario."
+      "error": "No se pudo publicar el comentario.",
+      "loadOlder": "Ver comentarios anteriores",
+      "loadOlderCount": "Ver {count} comentario anterior | Ver {count} comentarios anteriores",
+      "loadingOlder": "Cargando…"
     }
   },
   "endOfList": {
@@ -259,6 +263,8 @@
   "notifications": {
     "title": "Notificaciones",
     "markAllRead": "Marcar todas como leídas",
+    "loadMore": "Ver más",
+    "loadingMore": "Cargando…",
     "empty": "No tienes notificaciones todavía.",
     "accept": "Aceptar",
     "reject": "Rechazar",

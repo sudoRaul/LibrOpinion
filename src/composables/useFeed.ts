@@ -33,6 +33,8 @@ const followedAuthors = ref<Set<string>>(new Set())
 const communityQuotes = ref<FeedQuote[]>([])
 const communityLoading = ref(false)
 const communityLoaded = ref(false)
+const communityHasMore = ref(false)
+const communityLoadingMore = ref(false)
 
 async function loadFeed() {
   const auth = useAuthStore()
@@ -109,28 +111,70 @@ async function loadMore() {
  * feed). Se apoya en `followedAuthors`, que rellena `loadFeed`; por eso conviene
  * llamarla después de `loadFeed`.
  */
+/** Filtro PostgREST `(id1,id2,…)` con los autores a excluir de "Descubrir". */
+function communityExcludeList(myId: string): string {
+  // Excluir siempre a uno mismo, más a todos los autores que ya entran en mi feed.
+  const exclude = new Set<string>([myId, ...followedAuthors.value])
+  return `(${[...exclude].join(',')})`
+}
+
 async function loadCommunity() {
   const auth = useAuthStore()
   if (!auth.user) return
 
   communityLoading.value = true
 
-  // Excluir siempre a uno mismo, más a todos los autores que ya entran en mi feed.
-  const exclude = new Set<string>([auth.user.id, ...followedAuthors.value])
-  const excludeList = `(${[...exclude].join(',')})`
-
   const { data } = await supabase
     .from('quotes')
     .select(QUOTE_COLUMNS)
-    .not('user_id', 'in', excludeList)
+    .not('user_id', 'in', communityExcludeList(auth.user.id))
     .order('created_at', { ascending: false })
-    .limit(20)
+    .limit(PAGE_SIZE)
 
   communityQuotes.value = data ?? []
+  communityHasMore.value = (data?.length ?? 0) === PAGE_SIZE
   communityLoaded.value = true
   useComments().hydrateCounts(communityQuotes.value)
   await useLikes().hydrate(communityQuotes.value)
   communityLoading.value = false
+}
+
+/**
+ * Siguiente página de "Descubrir" (citas anteriores a la última visible).
+ * La exclusión se recalcula en cada página: si entretanto he seguido a alguien,
+ * sus citas ya no deben aparecer como comunidad.
+ */
+async function loadMoreCommunity() {
+  const auth = useAuthStore()
+  if (
+    !auth.user ||
+    communityLoadingMore.value ||
+    !communityHasMore.value ||
+    !communityQuotes.value.length
+  ) {
+    return
+  }
+
+  communityLoadingMore.value = true
+  const last = communityQuotes.value[communityQuotes.value.length - 1]
+
+  const { data, error: moreErr } = await supabase
+    .from('quotes')
+    .select(QUOTE_COLUMNS)
+    .not('user_id', 'in', communityExcludeList(auth.user.id))
+    .lt('created_at', last.created_at)
+    .order('created_at', { ascending: false })
+    .limit(PAGE_SIZE)
+
+  if (!moreErr && data) {
+    const existing = new Set(communityQuotes.value.map((q) => q.id))
+    const fresh = data.filter((q) => !existing.has(q.id))
+    communityQuotes.value = [...communityQuotes.value, ...fresh]
+    communityHasMore.value = data.length === PAGE_SIZE
+    useComments().hydrateCounts(fresh)
+    await useLikes().hydrate(fresh)
+  }
+  communityLoadingMore.value = false
 }
 
 /** Inserta una cita recién publicada al principio del feed (sin recargar). */
@@ -214,9 +258,12 @@ export function useFeed() {
     communityQuotes,
     communityLoading,
     communityLoaded,
+    communityHasMore,
+    communityLoadingMore,
     loadFeed,
     loadMore,
     loadCommunity,
+    loadMoreCommunity,
     prependQuote,
     isFollowed,
     addQuoteById,
