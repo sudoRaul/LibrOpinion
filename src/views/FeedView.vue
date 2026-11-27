@@ -28,9 +28,12 @@ const {
   communityQuotes,
   communityLoading,
   communityLoaded,
+  communityHasMore,
+  communityLoadingMore,
   loadFeed,
   loadMore,
   loadCommunity,
+  loadMoreCommunity,
 } = useFeed()
 
 const { load: loadSuggestions } = useSuggestions()
@@ -42,13 +45,18 @@ const editingQuote = ref<FeedQuote | null>(null)
 // propio o cuando ya lo has agotado (no mientras quedan más citas por cargar).
 const showDiscovery = computed(() => !quotes.value.length || !hasMore.value)
 
-// Scroll infinito: observamos un centinela al final del feed.
+// Scroll infinito: un único observer vigila dos centinelas, el del final del
+// feed y el del final de "Descubre la comunidad" (nunca están a la vez en pantalla:
+// la comunidad solo aparece cuando el feed está vacío o agotado).
 const sentinel = ref<HTMLElement | null>(null)
+const communitySentinel = ref<HTMLElement | null>(null)
 let observer: IntersectionObserver | null = null
-watch(sentinel, (el) => {
-  observer?.disconnect()
+function swapObserved(el: HTMLElement | null, prev: HTMLElement | null) {
+  if (prev) observer?.unobserve(prev)
   if (el) observer?.observe(el)
-})
+}
+watch(sentinel, swapObserved)
+watch(communitySentinel, swapObserved)
 
 function onQuoteDeleted(id: string) {
   quotes.value = quotes.value.filter((q) => q.id !== id)
@@ -61,11 +69,16 @@ function onQuoteUpdated(updated: FeedQuote) {
 onMounted(async () => {
   observer = new IntersectionObserver(
     (entries) => {
-      if (entries[0].isIntersecting) loadMore()
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue
+        if (entry.target === sentinel.value) loadMore()
+        else if (entry.target === communitySentinel.value) loadMoreCommunity()
+      }
     },
     { rootMargin: '300px' },
   )
   if (sentinel.value) observer.observe(sentinel.value)
+  if (communitySentinel.value) observer.observe(communitySentinel.value)
 
   if (!loaded.value) await loadFeed()
   loadCommunity()
@@ -226,6 +239,23 @@ async function logout() {
                 :quote="quote"
               />
             </div>
+
+            <!-- Scroll infinito de la comunidad: centinela + botón de respaldo -->
+            <div v-if="communityHasMore" ref="communitySentinel" class="pt-4">
+              <div v-if="communityLoadingMore" class="space-y-4">
+                <div v-for="n in 2" :key="n" class="h-40 animate-pulse rounded-2xl bg-stone-200/70 dark:bg-stone-800/60"></div>
+              </div>
+              <button
+                v-else
+                class="w-full rounded-xl border border-stone-200 bg-white py-3 text-sm font-medium text-stone-600 transition-colors hover:border-emerald-300 hover:text-stone-900 dark:border-stone-800 dark:bg-stone-900 dark:text-stone-400 dark:hover:border-emerald-800 dark:hover:text-white"
+                @click="loadMoreCommunity"
+              >
+                {{ t('feed.loadMore') }}
+              </button>
+            </div>
+            <p v-else class="pt-6 text-center text-sm text-stone-400 dark:text-stone-500">
+              {{ t('feed.discovery.end') }}
+            </p>
           </section>
 
           <!-- Feed vacío y comunidad aún cargando: esqueleto (evita parpadeo) -->

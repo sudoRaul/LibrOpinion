@@ -428,6 +428,25 @@ function onReportComment(c: Comment) {
         </button>
       </form>
 
+      <!-- Paginación: los anteriores quedan arriba (la lista va en orden cronológico) -->
+      <button
+        v-if="comments.hasOlder(quote.id)"
+        type="button"
+        :disabled="comments.isLoadingOlder(quote.id)"
+        class="mt-4 text-xs font-medium text-emerald-700 hover:underline disabled:cursor-wait disabled:opacity-60 dark:text-emerald-400"
+        @click="comments.loadOlder(quote.id)"
+      >
+        {{
+          comments.isLoadingOlder(quote.id)
+            ? t('quote.comments.loadingOlder')
+            : comments.olderRemaining(quote.id)
+              ? t('quote.comments.loadOlderCount', comments.olderRemaining(quote.id), {
+                  named: { count: comments.olderRemaining(quote.id) },
+                })
+              : t('quote.comments.loadOlder')
+        }}
+      </button>
+
       <!-- Lista -->
       <ul class="mt-4 space-y-4">
         <li v-for="c in comments.getList(quote.id)" :key="c.id" class="flex gap-2.5">

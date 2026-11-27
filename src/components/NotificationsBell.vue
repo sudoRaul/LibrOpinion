@@ -8,8 +8,19 @@ import { timeAgo } from '../lib/format'
 
 const router = useRouter()
 const { t } = useI18n()
-const { items, unread, loading, loaded, load, markAllRead, markRead, applyRemoteDelete } =
-  useNotifications()
+const {
+  items,
+  unread,
+  loading,
+  loaded,
+  hasMore,
+  loadingMore,
+  load,
+  loadMore,
+  markAllRead,
+  markRead,
+  applyRemoteDelete,
+} = useNotifications()
 const { count: requestCount, loadCount: loadRequestCount, accept, reject } = useFollowRequests()
 
 const open = ref(false)
@@ -240,6 +251,18 @@ async function onClickItem(n: AppNotification) {
               </button>
             </li>
           </ul>
+
+          <!-- Paginación: solo cuando hay más allá del corte -->
+          <div v-if="items.length && hasMore" class="border-t border-stone-100 p-2 dark:border-stone-800/70">
+            <button
+              type="button"
+              :disabled="loadingMore"
+              class="w-full rounded-lg py-2 text-sm font-medium text-emerald-700 transition-colors hover:bg-emerald-50/60 disabled:cursor-wait disabled:opacity-60 dark:text-emerald-400 dark:hover:bg-emerald-950/20"
+              @click="loadMore"
+            >
+              {{ loadingMore ? t('notifications.loadingMore') : t('notifications.loadMore') }}
+            </button>
+          </div>
         </div>
       </div>
     </Transition>

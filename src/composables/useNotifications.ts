@@ -12,11 +12,17 @@ const NOTIFICATION_COLUMNS =
 const notificationProbe = supabase.from('notifications').select(NOTIFICATION_COLUMNS)
 export type AppNotification = QueryData<typeof notificationProbe>[number]
 
+// La campana muestra las más recientes y "Ver más" trae la página siguiente.
+const PAGE_SIZE = 20
+
 // Estado singleton: la campana está en varias vistas y comparte lista/contador.
 const items = ref<AppNotification[]>([])
 const unread = ref(0)
 const loading = ref(false)
 const loaded = ref(false)
+// Paginación por cursor de fecha (robusta ante las que llegan por realtime).
+const hasMore = ref(false)
+const loadingMore = ref(false)
 
 async function load() {
   const auth = useAuthStore()
@@ -30,7 +36,7 @@ async function load() {
       .select(NOTIFICATION_COLUMNS)
       .eq('recipient_id', auth.user.id)
       .order('created_at', { ascending: false })
-      .limit(30),
+      .limit(PAGE_SIZE),
     supabase
       .from('notifications')
       .select('*', { count: 'exact', head: true })
@@ -39,9 +45,35 @@ async function load() {
   ])
 
   items.value = listRes.data ?? []
+  hasMore.value = (listRes.data?.length ?? 0) === PAGE_SIZE
   unread.value = unreadRes.count ?? 0
   loaded.value = true
   loading.value = false
+}
+
+/** Trae la página siguiente (notificaciones anteriores a la última visible). */
+async function loadMore() {
+  const auth = useAuthStore()
+  if (!auth.user || loadingMore.value || !hasMore.value || !items.value.length) return
+
+  loadingMore.value = true
+  const last = items.value[items.value.length - 1]
+
+  const { data, error } = await supabase
+    .from('notifications')
+    .select(NOTIFICATION_COLUMNS)
+    .eq('recipient_id', auth.user.id)
+    .lt('created_at', last.created_at)
+    .order('created_at', { ascending: false })
+    .limit(PAGE_SIZE)
+
+  if (!error && data) {
+    // Si mientras tanto se borró la última, el cursor pudo repetir alguna: deduplico.
+    const existing = new Set(items.value.map((n) => n.id))
+    items.value = [...items.value, ...data.filter((n) => !existing.has(n.id))]
+    hasMore.value = data.length === PAGE_SIZE
+  }
+  loadingMore.value = false
 }
 
 /** Marca todas como leídas (optimista con revert). */
@@ -118,6 +150,7 @@ function reset() {
   items.value = []
   unread.value = 0
   loaded.value = false
+  hasMore.value = false
 }
 
 export function useNotifications() {
@@ -126,7 +159,10 @@ export function useNotifications() {
     unread,
     loading,
     loaded,
+    hasMore,
+    loadingMore,
     load,
+    loadMore,
     markAllRead,
     markRead,
     applyIncoming,
