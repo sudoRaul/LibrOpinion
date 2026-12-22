@@ -225,23 +225,42 @@ function removeAuthorQuotes(userId: string) {
 /**
  * Acabo de seguir a alguien (p. ej. desde "A quién seguir"): sus citas dejan de
  * ser "comunidad", pasan a entrar en mi feed vía Realtime, y traigo aquí y ahora
- * sus citas recientes para que el feed refleje el follow al instante.
+ * sus citas para que el feed refleje el follow al instante.
+ *
+ * Solo encajo las que no rompen la paginación: el cursor de loadMore es la cita
+ * más antigua cargada, así que meter citas suyas más antiguas que ella haría que
+ * la siguiente página se saltara las de los demás autores en ese hueco.
  */
 async function onFollowedAuthor(userId: string) {
   followedAuthors.value = new Set([...followedAuthors.value, userId])
   communityQuotes.value = communityQuotes.value.filter((q) => q.user_id !== userId)
 
-  const { data } = await supabase
-    .from('quotes')
-    .select(QUOTE_COLUMNS)
-    .eq('user_id', userId)
-    .order('created_at', { ascending: false })
-    .limit(50)
+  const authorQuotes = () => supabase.from('quotes').select(QUOTE_COLUMNS).eq('user_id', userId)
+  const last = quotes.value[quotes.value.length - 1]
+  const incoming: FeedQuote[] = []
 
-  if (!data?.length) return
+  // 1) Sus citas dentro del tramo ya cargado: encajan sin mover el cursor. Las
+  //    más antiguas llegarán con loadMore, que ya incluye a este autor.
+  if (last) {
+    const { data } = await authorQuotes()
+      .gte('created_at', last.created_at)
+      .order('created_at', { ascending: false })
+    if (data) incoming.push(...data)
+  }
+
+  // 2) Si el feed estaba vacío o agotado, no queda nada más que cargar salvo sus
+  //    citas antiguas: traigo una página y su cita más antigua pasa a ser el cursor.
+  if (!last || !hasMore.value) {
+    const older = last ? authorQuotes().lt('created_at', last.created_at) : authorQuotes()
+    const { data } = await older.order('created_at', { ascending: false }).limit(PAGE_SIZE)
+    if (data) {
+      incoming.push(...data)
+      hasMore.value = data.length === PAGE_SIZE
+    }
+  }
 
   const existing = new Set(quotes.value.map((q) => q.id))
-  const fresh = data.filter((q) => !existing.has(q.id))
+  const fresh = incoming.filter((q) => !existing.has(q.id))
   if (!fresh.length) return
 
   quotes.value = [...quotes.value, ...fresh].sort((a, b) =>
