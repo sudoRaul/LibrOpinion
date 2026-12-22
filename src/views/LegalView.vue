@@ -8,6 +8,13 @@ const { locale, t } = useI18n()
 
 const lang = computed<'es' | 'en'>(() => (locale.value === 'es' ? 'es' : 'en'))
 const content = computed(() => LEGAL[lang.value][props.doc])
+// LEGAL_UPDATED es una fecha ISO sin hora: la formateo en UTC para que no se
+// desplace un día en zonas horarias negativas.
+const updatedLabel = computed(() =>
+  new Intl.DateTimeFormat(locale.value, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
+    new Date(`${LEGAL_UPDATED}T00:00:00Z`),
+  ),
+)
 </script>
 
 <template>
@@ -36,7 +43,7 @@ const content = computed(() => LEGAL[lang.value][props.doc])
         {{ content.title }}
       </h1>
       <p class="mt-2 text-sm text-stone-500 dark:text-stone-400">
-        {{ t('legal.updated') }}: {{ LEGAL_UPDATED }}
+        {{ t('legal.updated') }}: {{ updatedLabel }}
       </p>
       <p v-if="content.intro" class="mt-6 text-lg leading-relaxed text-stone-600 dark:text-stone-300">
         {{ content.intro }}

@@ -130,7 +130,7 @@ async function submitComment() {
   newComment.value = ''
 }
 
-const cName = (c: Comment) => c.author?.display_name || c.author?.username || 'Lector'
+const cName = (c: Comment) => c.author?.display_name || c.author?.username || t('quote.readerFallback')
 
 // --- Reportar ---
 const { report } = useReport()
@@ -331,7 +331,7 @@ function onReportComment(c: Comment) {
         <div class="min-w-0">
           <p class="truncate font-medium text-stone-900 dark:text-stone-100">{{ quote.book?.title }}</p>
           <p class="truncate text-sm text-stone-500 dark:text-stone-400">
-            {{ quote.book?.author }}<span v-if="quote.page"> · pág. {{ quote.page }}</span>
+            {{ quote.book?.author }}<span v-if="quote.page"> · {{ t('quote.pageShort', { page: quote.page }) }}</span>
           </p>
         </div>
       </footer>

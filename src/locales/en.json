@@ -149,6 +149,7 @@
   },
   "quote": {
     "readerFallback": "Reader",
+    "pageShort": "p. {page}",
     "shareError": "Couldn't share the image.",
     "privateBadge": "Private",
     "privateHint": "Only you can see this quote.",

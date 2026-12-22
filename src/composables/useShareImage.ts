@@ -1,4 +1,5 @@
 import type { FeedQuote } from './useFeed'
+import { i18n } from '../i18n'
 
 // Genera una imagen "papel y tinta" de una cita, con la firma de librOpinion,
 // y la comparte (Web Share API en móvil) o la descarga (escritorio).
@@ -131,11 +132,9 @@ async function buildBlob(quote: FeedQuote): Promise<Blob> {
 
   const author = quote.book?.author?.trim()
   const bookTitle = quote.book?.title?.trim()
-  const bookLine = bookTitle
-    ? `${bookTitle}${quote.page ? ` · pág. ${quote.page}` : ''}`
-    : quote.page
-      ? `pág. ${quote.page}`
-      : ''
+  // La imagen se dibuja fuera de un componente: uso la instancia global de i18n.
+  const pageLabel = quote.page ? i18n.global.t('quote.pageShort', { page: quote.page }) : ''
+  const bookLine = bookTitle ? `${bookTitle}${pageLabel ? ` · ${pageLabel}` : ''}` : pageLabel
 
   const authorSize = 34
   const bookSize = 26
