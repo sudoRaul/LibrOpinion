@@ -9,6 +9,8 @@ import { useReport } from '../composables/useReport'
 import { useShareImage } from '../composables/useShareImage'
 import { useAuthStore } from '../stores/auth'
 import { timeAgo } from '../lib/format'
+import { displayNameOf } from '../lib/user'
+import UserAvatar from './UserAvatar.vue'
 
 // `linkToDetail` es Boolean: si no se pasa, Vue lo pondría a `false`, por eso fijamos
 // el default a `true` con withDefaults (en el feed/perfil la tarjeta SÍ enlaza al detalle).
@@ -91,17 +93,8 @@ async function onShare() {
   if (!ok) shareError.value = t('quote.shareError')
 }
 
-const displayName = computed(
-  () => props.quote.author?.display_name || props.quote.author?.username || t('quote.readerFallback'),
-)
+const displayName = computed(() => displayNameOf(props.quote.author, t('quote.readerFallback')))
 const handle = computed(() => props.quote.author?.username ?? null)
-const initials = (name: string) =>
-  name
-    .split(' ')
-    .map((w) => w[0])
-    .slice(0, 2)
-    .join('')
-    .toUpperCase()
 
 // --- Comentarios ---
 const showComments = ref(false)
@@ -130,7 +123,7 @@ async function submitComment() {
   newComment.value = ''
 }
 
-const cName = (c: Comment) => c.author?.display_name || c.author?.username || t('quote.readerFallback')
+const cName = (c: Comment) => displayNameOf(c.author, t('quote.readerFallback'))
 
 // --- Reportar ---
 const { report } = useReport()
@@ -163,19 +156,7 @@ function onReportComment(c: Comment) {
           :to="handle ? `/u/${handle}` : undefined"
           class="flex-none"
         >
-          <img loading="lazy" decoding="async"
-            v-if="quote.author?.avatar_url"
-            :src="quote.author.avatar_url"
-            :alt="displayName"
-            class="h-10 w-10 rounded-full object-cover"
-            referrerpolicy="no-referrer"
-          />
-          <div
-            v-else
-            class="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100 text-sm font-semibold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400"
-          >
-            {{ initials(displayName) }}
-          </div>
+          <UserAvatar :src="quote.author?.avatar_url" :name="displayName" class="h-10 w-10 text-sm" />
         </component>
         <div class="min-w-0">
           <component
@@ -399,16 +380,12 @@ function onReportComment(c: Comment) {
     <section v-if="showComments" class="mt-3 border-t border-stone-100 pt-3 dark:border-stone-800">
       <!-- Composer -->
       <form class="flex items-start gap-2" @submit.prevent="submitComment">
-        <div class="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-emerald-100 text-xs font-semibold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400">
-          <img loading="lazy" decoding="async"
-            v-if="auth.profile?.avatar_url"
-            :src="auth.profile.avatar_url"
-            :alt="t('quote.comments.you')"
-            class="h-8 w-8 rounded-full object-cover"
-            referrerpolicy="no-referrer"
-          />
-          <span v-else>{{ (auth.profile?.username ?? '?').charAt(0).toUpperCase() }}</span>
-        </div>
+        <UserAvatar
+          :src="auth.profile?.avatar_url"
+          :name="auth.profile?.username ?? '?'"
+          :alt="t('quote.comments.you')"
+          class="h-8 w-8 flex-none text-xs"
+        />
         <div class="flex-1">
           <input
             v-model="newComment"
@@ -455,19 +432,7 @@ function onReportComment(c: Comment) {
             :to="c.author?.username ? `/u/${c.author.username}` : undefined"
             class="flex-none"
           >
-            <img loading="lazy" decoding="async"
-              v-if="c.author?.avatar_url"
-              :src="c.author.avatar_url"
-              :alt="cName(c)"
-              class="h-8 w-8 rounded-full object-cover"
-              referrerpolicy="no-referrer"
-            />
-            <div
-              v-else
-              class="flex h-8 w-8 items-center justify-center rounded-full bg-stone-200 text-xs font-semibold text-stone-600 dark:bg-stone-700 dark:text-stone-300"
-            >
-              {{ initials(cName(c)) }}
-            </div>
+            <UserAvatar :src="c.author?.avatar_url" :name="cName(c)" tone="stone" class="h-8 w-8 text-xs" />
           </component>
           <div class="min-w-0 flex-1">
             <div class="rounded-2xl bg-stone-100 px-3 py-2 dark:bg-stone-800">

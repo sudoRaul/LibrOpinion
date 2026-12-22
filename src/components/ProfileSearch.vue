@@ -3,6 +3,8 @@ import { ref, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useProfileSearch, type ProfileHit } from '../composables/useProfileSearch'
+import { displayNameOf } from '../lib/user'
+import UserAvatar from './UserAvatar.vue'
 
 const router = useRouter()
 const { t } = useI18n()
@@ -16,15 +18,7 @@ const root = ref<HTMLElement | null>(null)
 let debounce: ReturnType<typeof setTimeout> | undefined
 
 function nameOf(hit: ProfileHit) {
-  return hit.display_name || hit.username || t('profile.readerFallback')
-}
-function initialsOf(hit: ProfileHit) {
-  return nameOf(hit)
-    .split(' ')
-    .map((w) => w[0])
-    .slice(0, 2)
-    .join('')
-    .toUpperCase()
+  return displayNameOf(hit, t('profile.readerFallback'))
 }
 
 function onInput() {
@@ -87,19 +81,7 @@ onBeforeUnmount(() => {
             class="flex w-full items-center gap-3 px-3.5 py-2.5 text-left transition-colors hover:bg-stone-50 dark:hover:bg-stone-800"
             @click="go(hit)"
           >
-            <img loading="lazy" decoding="async"
-              v-if="hit.avatar_url"
-              :src="hit.avatar_url"
-              :alt="nameOf(hit)"
-              class="h-9 w-9 flex-none rounded-full object-cover"
-              referrerpolicy="no-referrer"
-            />
-            <span
-              v-else
-              class="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-emerald-100 text-xs font-semibold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400"
-            >
-              {{ initialsOf(hit) }}
-            </span>
+            <UserAvatar :src="hit.avatar_url" :name="nameOf(hit)" class="h-9 w-9 flex-none text-xs" />
             <span class="min-w-0">
               <span class="block truncate font-medium text-stone-900 dark:text-stone-100">{{ nameOf(hit) }}</span>
               <span class="block truncate text-sm text-stone-500 dark:text-stone-400">@{{ hit.username }}</span>

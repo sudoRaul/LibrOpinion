@@ -4,6 +4,8 @@ import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '../stores/auth'
 import { useFollowList, type FollowListMode, type FollowListUser } from '../composables/useFollowList'
+import { displayNameOf } from '../lib/user'
+import UserAvatar from './UserAvatar.vue'
 
 const { t } = useI18n()
 
@@ -26,15 +28,7 @@ const emptyText = computed(() =>
 )
 
 function displayName(u: FollowListUser): string {
-  return u.display_name || u.username || t('profile.readerFallback')
-}
-function initials(u: FollowListUser): string {
-  return displayName(u)
-    .split(' ')
-    .map((w) => w[0])
-    .slice(0, 2)
-    .join('')
-    .toUpperCase()
+  return displayNameOf(u, t('profile.readerFallback'))
 }
 
 // Cargar cada vez que se abre (o cambia el objetivo/modo).
@@ -111,19 +105,7 @@ async function onToggle(u: FollowListUser) {
           <ul v-else class="divide-y divide-stone-100 dark:divide-stone-800/70">
             <li v-for="u in items" :key="u.id" class="flex items-center gap-3 px-3 py-2.5">
               <button class="flex min-w-0 flex-1 items-center gap-3 text-left" @click="goTo(u)">
-                <img loading="lazy" decoding="async"
-                  v-if="u.avatar_url"
-                  :src="u.avatar_url"
-                  :alt="displayName(u)"
-                  class="h-10 w-10 flex-none rounded-full object-cover"
-                  referrerpolicy="no-referrer"
-                />
-                <span
-                  v-else
-                  class="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-emerald-100 text-sm font-semibold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400"
-                >
-                  {{ initials(u) }}
-                </span>
+                <UserAvatar :src="u.avatar_url" :name="displayName(u)" class="h-10 w-10 flex-none text-sm" />
                 <span class="min-w-0">
                   <span class="block truncate text-sm font-medium text-stone-900 dark:text-white">{{ displayName(u) }}</span>
                   <span class="block truncate text-xs text-stone-500 dark:text-stone-400">@{{ u.username }}</span>

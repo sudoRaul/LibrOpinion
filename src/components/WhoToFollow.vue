@@ -2,20 +2,14 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useSuggestions, type Suggestion } from '../composables/useSuggestions'
+import { displayNameOf } from '../lib/user'
+import UserAvatar from './UserAvatar.vue'
 
 const { t } = useI18n()
 const { suggestions, follow, isBusy } = useSuggestions()
 
 function displayName(p: Suggestion): string {
-  return p.display_name || p.username || t('profile.readerFallback')
-}
-function initials(p: Suggestion): string {
-  return displayName(p)
-    .split(' ')
-    .map((w) => w[0])
-    .slice(0, 2)
-    .join('')
-    .toUpperCase()
+  return displayNameOf(p, t('profile.readerFallback'))
 }
 
 const hasSuggestions = computed(() => suggestions.value.length > 0)
@@ -45,19 +39,11 @@ const hasSuggestions = computed(() => suggestions.value.length > 0)
         class="flex w-40 flex-none snap-start flex-col items-center rounded-xl border border-stone-200 bg-stone-50 p-4 text-center dark:border-stone-800 dark:bg-stone-950/40"
       >
         <RouterLink :to="`/u/${p.username}`" class="group flex flex-col items-center">
-          <img loading="lazy" decoding="async"
-            v-if="p.avatar_url"
+          <UserAvatar
             :src="p.avatar_url"
-            :alt="displayName(p)"
-            class="h-14 w-14 rounded-full object-cover ring-2 ring-transparent transition group-hover:ring-emerald-400"
-            referrerpolicy="no-referrer"
+            :name="displayName(p)"
+            class="h-14 w-14 text-lg ring-2 ring-transparent transition group-hover:ring-emerald-400"
           />
-          <span
-            v-else
-            class="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-lg font-semibold text-emerald-700 ring-2 ring-transparent transition group-hover:ring-emerald-400 dark:bg-emerald-950/60 dark:text-emerald-400"
-          >
-            {{ initials(p) }}
-          </span>
           <span class="mt-2 line-clamp-1 max-w-full text-sm font-medium text-stone-900 group-hover:underline dark:text-white">
             {{ displayName(p) }}
           </span>

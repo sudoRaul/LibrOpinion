@@ -5,6 +5,8 @@ import { useI18n } from 'vue-i18n'
 import { useNotifications, type AppNotification } from '../composables/useNotifications'
 import { useFollowRequests } from '../composables/useFollowRequests'
 import { timeAgo } from '../lib/format'
+import { displayNameOf } from '../lib/user'
+import UserAvatar from './UserAvatar.vue'
 
 const router = useRouter()
 const { t } = useI18n()
@@ -76,15 +78,7 @@ document.addEventListener('pointerdown', onDocPointer)
 onBeforeUnmount(() => document.removeEventListener('pointerdown', onDocPointer))
 
 function actorName(n: AppNotification): string {
-  return n.actor?.display_name || n.actor?.username || t('notifications.someone')
-}
-function actorInitials(n: AppNotification): string {
-  return actorName(n)
-    .split(' ')
-    .map((w) => w[0])
-    .slice(0, 2)
-    .join('')
-    .toUpperCase()
+  return displayNameOf(n.actor, t('notifications.someone'))
 }
 
 async function onClickItem(n: AppNotification) {
@@ -171,19 +165,7 @@ async function onClickItem(n: AppNotification) {
                 :class="!n.read ? 'bg-emerald-50/50 dark:bg-emerald-950/20' : ''"
               >
                 <button class="flex w-full items-start gap-3 text-left" @click="goToActor(n)">
-                  <img loading="lazy" decoding="async"
-                    v-if="n.actor?.avatar_url"
-                    :src="n.actor.avatar_url"
-                    :alt="actorName(n)"
-                    class="h-9 w-9 flex-none rounded-full object-cover"
-                    referrerpolicy="no-referrer"
-                  />
-                  <span
-                    v-else
-                    class="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-emerald-100 text-xs font-semibold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400"
-                  >
-                    {{ actorInitials(n) }}
-                  </span>
+                  <UserAvatar :src="n.actor?.avatar_url" :name="actorName(n)" class="h-9 w-9 flex-none text-xs" />
                   <span class="min-w-0 flex-1">
                     <span class="block text-sm text-stone-800 dark:text-stone-200">
                       <i18n-t :keypath="`notifications.message.${n.type}`" scope="global">
@@ -218,19 +200,7 @@ async function onClickItem(n: AppNotification) {
                 :class="!n.read ? 'bg-emerald-50/50 dark:bg-emerald-950/20' : ''"
                 @click="onClickItem(n)"
               >
-                <img loading="lazy" decoding="async"
-                  v-if="n.actor?.avatar_url"
-                  :src="n.actor.avatar_url"
-                  :alt="actorName(n)"
-                  class="h-9 w-9 flex-none rounded-full object-cover"
-                  referrerpolicy="no-referrer"
-                />
-                <span
-                  v-else
-                  class="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-emerald-100 text-xs font-semibold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400"
-                >
-                  {{ actorInitials(n) }}
-                </span>
+                <UserAvatar :src="n.actor?.avatar_url" :name="actorName(n)" class="h-9 w-9 flex-none text-xs" />
 
                 <span class="min-w-0 flex-1">
                   <span class="text-sm text-stone-800 dark:text-stone-200">
