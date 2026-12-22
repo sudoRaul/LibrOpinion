@@ -9,6 +9,8 @@ const { t, locale } = useI18n()
 const { reports, loading, error, filter, load, setFilter, setBan, reviewReport } = useAdmin()
 
 const busyId = ref<string | null>(null)
+// Error de la última acción sobre un reporte (desbanear, revisar, descartar).
+const actionErr = ref<string | null>(null)
 
 // Modal de baneo: exige escribir el motivo (se envía por correo al usuario).
 const banTarget = ref<AdminReport | null>(null)
@@ -46,8 +48,10 @@ function onToggleBan(r: AdminReport) {
 async function unban(r: AdminReport) {
   if (!r.reported) return
   busyId.value = r.id
-  await setBan(r.reported.id, false)
+  actionErr.value = null
+  const { error } = await setBan(r.reported.id, false)
   busyId.value = null
+  if (error) actionErr.value = t('admin.errBan')
 }
 
 async function confirmBan() {
@@ -63,7 +67,7 @@ async function confirmBan() {
   const { error } = await setBan(r.reported.id, true, reason)
   banBusy.value = false
   if (error) {
-    banErr.value = error
+    banErr.value = t('admin.errBan')
     return
   }
   banTarget.value = null
@@ -71,8 +75,10 @@ async function confirmBan() {
 
 async function onReview(r: AdminReport, status: 'reviewed' | 'dismissed') {
   busyId.value = r.id
-  await reviewReport(r.id, status)
+  actionErr.value = null
+  const { error } = await reviewReport(r.id, status)
   busyId.value = null
+  if (error) actionErr.value = t('admin.errReview')
 }
 </script>
 
@@ -117,6 +123,15 @@ async function onReview(r: AdminReport, status: 'reviewed' | 'dismissed') {
           {{ t('admin.filterAll') }}
         </button>
       </div>
+
+      <!-- Error de la última acción (no oculta la lista) -->
+      <p
+        v-if="actionErr"
+        role="alert"
+        class="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300"
+      >
+        {{ actionErr }}
+      </p>
 
       <!-- Carga -->
       <div v-if="loading" class="py-16 text-center text-stone-400">{{ t('admin.loading') }}</div>

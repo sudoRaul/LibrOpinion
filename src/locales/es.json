@@ -414,6 +414,8 @@
     "reasonLabel": "Motivo del baneo",
     "reasonPlaceholder": "Ej.: Insultos reiterados a otros usuarios pese a los avisos.",
     "errReason": "Escribe el motivo del baneo.",
+    "errBan": "No se pudo actualizar el baneo. Inténtalo de nuevo.",
+    "errReview": "No se pudo actualizar el reporte. Inténtalo de nuevo.",
     "banConfirm": "Banear y avisar",
     "banConfirming": "Baneando…"
   },

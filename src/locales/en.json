@@ -414,6 +414,8 @@
     "reasonLabel": "Ban reason",
     "reasonPlaceholder": "e.g.: Repeated insults to other users despite warnings.",
     "errReason": "Write the ban reason.",
+    "errBan": "Couldn't update the ban. Please try again.",
+    "errReview": "Couldn't update the report. Please try again.",
     "banConfirm": "Ban and notify",
     "banConfirming": "Banning…"
   },
