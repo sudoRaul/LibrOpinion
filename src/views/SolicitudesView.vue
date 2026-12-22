@@ -5,6 +5,8 @@ import { useI18n } from 'vue-i18n'
 import { useFollowRequests, type FollowRequest } from '../composables/useFollowRequests'
 import ThemeToggle from '../components/ThemeToggle.vue'
 import NotificationsBell from '../components/NotificationsBell.vue'
+import UserAvatar from '../components/UserAvatar.vue'
+import { displayNameOf } from '../lib/user'
 
 const router = useRouter()
 const { t } = useI18n()
@@ -13,15 +15,7 @@ const { requests, loading, load, accept, reject } = useFollowRequests()
 const busy = new Set<string>()
 
 function displayName(r: FollowRequest): string {
-  return r.follower?.display_name || r.follower?.username || t('profile.readerFallback')
-}
-function initials(r: FollowRequest): string {
-  return displayName(r)
-    .split(' ')
-    .map((w) => w[0])
-    .slice(0, 2)
-    .join('')
-    .toUpperCase()
+  return displayNameOf(r.follower, t('profile.readerFallback'))
 }
 
 async function onAccept(r: FollowRequest) {
@@ -85,19 +79,7 @@ onMounted(load)
           class="flex items-center gap-3 rounded-xl border border-stone-200 bg-white p-3 dark:border-stone-800 dark:bg-stone-900"
         >
           <RouterLink :to="`/u/${r.follower?.username}`" class="flex min-w-0 flex-1 items-center gap-3">
-            <img loading="lazy" decoding="async"
-              v-if="r.follower?.avatar_url"
-              :src="r.follower.avatar_url"
-              :alt="displayName(r)"
-              class="h-11 w-11 flex-none rounded-full object-cover"
-              referrerpolicy="no-referrer"
-            />
-            <span
-              v-else
-              class="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-emerald-100 text-sm font-semibold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400"
-            >
-              {{ initials(r) }}
-            </span>
+            <UserAvatar :src="r.follower?.avatar_url" :name="displayName(r)" class="h-11 w-11 flex-none text-sm" />
             <span class="min-w-0">
               <span class="block truncate text-sm font-medium text-stone-900 dark:text-white">{{ displayName(r) }}</span>
               <span class="block truncate text-xs text-stone-500 dark:text-stone-400">@{{ r.follower?.username }}</span>

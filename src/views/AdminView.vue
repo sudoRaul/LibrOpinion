@@ -4,6 +4,7 @@ import { RouterLink } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useAdmin, type AdminReport } from '../composables/useAdmin'
 import ThemeToggle from '../components/ThemeToggle.vue'
+import UserAvatar from '../components/UserAvatar.vue'
 
 const { t, locale } = useI18n()
 const { reports, loading, error, filter, load, setFilter, setBan, reviewReport } = useAdmin()
@@ -183,19 +184,13 @@ async function onReview(r: AdminReport, status: 'reviewed' | 'dismissed') {
           <!-- Usuario reportado -->
           <div class="flex items-center gap-3">
             <RouterLink v-if="r.reported?.username" :to="`/u/${r.reported.username}`" class="shrink-0">
-              <img loading="lazy" decoding="async"
-                v-if="r.reported.avatar_url"
+              <UserAvatar
                 :src="r.reported.avatar_url"
+                :name="r.reported.username ?? r.reported.display_name ?? '?'"
                 :alt="r.reported.username"
-                class="h-10 w-10 rounded-full object-cover"
-                referrerpolicy="no-referrer"
+                :initials="initial(r.reported)"
+                class="h-10 w-10 text-sm"
               />
-              <span
-                v-else
-                class="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100 text-sm font-semibold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400"
-              >
-                {{ initial(r.reported) }}
-              </span>
             </RouterLink>
             <div class="min-w-0">
               <div class="flex items-center gap-2">

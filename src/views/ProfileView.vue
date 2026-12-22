@@ -12,6 +12,8 @@ import QuoteEditModal from '../components/QuoteEditModal.vue'
 import FollowListModal from '../components/FollowListModal.vue'
 import NotificationsBell from '../components/NotificationsBell.vue'
 import EndOfList from '../components/EndOfList.vue'
+import UserAvatar from '../components/UserAvatar.vue'
+import { displayNameOf } from '../lib/user'
 import type { FeedQuote } from '../composables/useFeed'
 import type { FollowListMode } from '../composables/useFollowList'
 
@@ -104,17 +106,7 @@ onBeforeUnmount(() => {
   clearActiveProfile()
 })
 
-const displayName = computed(
-  () => profile.value?.display_name || profile.value?.username || t('profile.readerFallback'),
-)
-const initials = computed(() =>
-  displayName.value
-    .split(' ')
-    .map((w) => w[0])
-    .slice(0, 2)
-    .join('')
-    .toUpperCase(),
-)
+const displayName = computed(() => displayNameOf(profile.value, t('profile.readerFallback')))
 
 const editing = ref(false)
 const settingsOpen = ref(false)
@@ -262,19 +254,7 @@ function onProfileUpdated(newUsername: string) {
         <section class="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm dark:border-stone-800 dark:bg-stone-900">
           <div class="flex items-start justify-between gap-4">
             <div class="flex items-center gap-4">
-              <img loading="lazy" decoding="async"
-                v-if="profile.avatar_url"
-                :src="profile.avatar_url"
-                :alt="displayName"
-                class="h-16 w-16 rounded-full object-cover"
-                referrerpolicy="no-referrer"
-              />
-              <div
-                v-else
-                class="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-lg font-semibold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400"
-              >
-                {{ initials }}
-              </div>
+              <UserAvatar :src="profile.avatar_url" :name="displayName" class="h-16 w-16 text-lg" />
               <div class="min-w-0">
                 <h1 class="flex items-center gap-1.5 font-display text-2xl font-semibold text-stone-900 dark:text-white">
                   {{ displayName }}

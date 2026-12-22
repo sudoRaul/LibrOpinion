@@ -13,6 +13,7 @@ import ProfileSearch from '../components/ProfileSearch.vue'
 import WhoToFollow from '../components/WhoToFollow.vue'
 import NotificationsBell from '../components/NotificationsBell.vue'
 import EndOfList from '../components/EndOfList.vue'
+import UserAvatar from '../components/UserAvatar.vue'
 import type { FeedQuote } from '../composables/useFeed'
 
 const auth = useAuthStore()
@@ -116,19 +117,11 @@ async function logout() {
             class="flex items-center"
             :title="t('feed.myProfile')"
           >
-            <img loading="lazy" decoding="async"
-              v-if="auth.profile.avatar_url"
+            <UserAvatar
               :src="auth.profile.avatar_url"
-              :alt="auth.profile.username"
-              class="h-8 w-8 rounded-full object-cover ring-2 ring-transparent transition hover:ring-emerald-500"
-              referrerpolicy="no-referrer"
+              :name="auth.profile.username"
+              class="h-8 w-8 text-sm ring-2 ring-transparent transition hover:ring-emerald-500"
             />
-            <span
-              v-else
-              class="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-100 text-sm font-semibold text-emerald-700 ring-2 ring-transparent transition hover:ring-emerald-500 dark:bg-emerald-950/60 dark:text-emerald-400"
-            >
-              {{ auth.profile.username.charAt(0).toUpperCase() }}
-            </span>
           </RouterLink>
           <RouterLink
             v-if="auth.profile?.is_admin"
