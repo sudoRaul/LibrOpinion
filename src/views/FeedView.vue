@@ -63,6 +63,11 @@ function onQuoteDeleted(id: string) {
   communityQuotes.value = communityQuotes.value.filter((q) => q.id !== id)
 }
 function onQuoteUpdated(updated: FeedQuote) {
+  // Si al editarla la he hecho privada, sale del feed (como al publicarla privada).
+  if (updated.is_private) {
+    quotes.value = quotes.value.filter((q) => q.id !== updated.id)
+    return
+  }
   quotes.value = quotes.value.map((q) => (q.id === updated.id ? updated : q))
 }
 

@@ -62,6 +62,8 @@ async function loadFeed() {
     .from('quotes')
     .select(QUOTE_COLUMNS)
     .in('user_id', authorIds)
+    // Mis citas privadas son un guardado personal: viven en mi perfil, no en el feed.
+    .eq('is_private', false)
     .order('created_at', { ascending: false })
     .limit(PAGE_SIZE)
 
@@ -90,6 +92,8 @@ async function loadMore() {
     .from('quotes')
     .select(QUOTE_COLUMNS)
     .in('user_id', authorIds)
+    // Mis citas privadas son un guardado personal: viven en mi perfil, no en el feed.
+    .eq('is_private', false)
     .lt('created_at', last.created_at)
     .order('created_at', { ascending: false })
     .limit(PAGE_SIZE)
