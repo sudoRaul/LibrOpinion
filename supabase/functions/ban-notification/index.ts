@@ -20,7 +20,7 @@ interface WebhookPayload {
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!
 const SERVICE_ROLE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
 const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY')!
-// Con dominio propio verificado en Resend, cambia esto por un secreto. Con el
+// Con dominio propio verificado en Resend, define el secreto BAN_FROM_EMAIL. Con el
 // remitente de pruebas solo se puede enviar al correo dueño de la cuenta Resend.
 const FROM_EMAIL = Deno.env.get('BAN_FROM_EMAIL') ?? 'librOpinion <onboarding@resend.dev>'
 // A dónde llegan las respuestas del usuario (tu correo de admin).

@@ -29,7 +29,7 @@ const loadingMore = ref(false)
 const followedAuthors = ref<Set<string>>(new Set())
 
 // "Descubre la comunidad": citas recientes de gente a la que NO sigo (ni yo mismo).
-// Sirve de fallback cuando el feed está vacío y de sugerencia cuando tiene contenido.
+// Sirve de fallback cuando el feed está vacío y de continuación cuando ya lo has agotado.
 const communityQuotes = ref<FeedQuote[]>([])
 const communityLoading = ref(false)
 const communityLoaded = ref(false)
@@ -105,12 +105,6 @@ async function loadMore() {
   loadingMore.value = false
 }
 
-/**
- * Carga citas recientes de la comunidad para "Descubrir": excluye mis propias
- * citas y las de quien ya sigo (para que sea descubrimiento real, no duplicar el
- * feed). Se apoya en `followedAuthors`, que rellena `loadFeed`; por eso conviene
- * llamarla después de `loadFeed`.
- */
 /** Filtro PostgREST `(id1,id2,…)` con los autores a excluir de "Descubrir". */
 function communityExcludeList(myId: string): string {
   // Excluir siempre a uno mismo, más a todos los autores que ya entran en mi feed.
@@ -118,6 +112,12 @@ function communityExcludeList(myId: string): string {
   return `(${[...exclude].join(',')})`
 }
 
+/**
+ * Carga citas recientes de la comunidad para "Descubrir": excluye mis propias
+ * citas y las de quien ya sigo (para que sea descubrimiento real, no duplicar el
+ * feed). Se apoya en `followedAuthors`, que rellena `loadFeed`; por eso conviene
+ * llamarla después de `loadFeed`.
+ */
 async function loadCommunity() {
   const auth = useAuthStore()
   if (!auth.user) return

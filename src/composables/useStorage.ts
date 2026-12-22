@@ -23,7 +23,7 @@ async function uploadTo(bucket: string, prefix: string, file: File): Promise<Upl
   const invalid = validate(file)
   if (invalid) return { url: null, error: invalid }
 
-  // La ruta empieza por <uid>/ para cumplir la policy (carpeta propia en avatars).
+  // La ruta empieza por <uid>/ para cumplir la policy (carpeta propia en avatars y covers).
   const path = `${auth.user.id}/${prefix}-${Date.now()}.${extOf(file)}`
 
   const { error } = await supabase.storage

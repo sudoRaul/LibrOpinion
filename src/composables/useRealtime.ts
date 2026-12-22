@@ -10,7 +10,7 @@ import { reloadProfileIfViewing } from './useProfile'
 
 let channel: RealtimeChannel | null = null
 
-/** Arranca la escucha en vivo de citas, likes y comentarios. Idempotente. */
+/** Arranca la escucha en vivo (citas, likes, comentarios, follows, perfiles y notificaciones). Idempotente. */
 function start() {
   const auth = useAuthStore()
   if (!auth.user || channel) return

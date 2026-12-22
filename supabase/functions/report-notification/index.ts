@@ -24,7 +24,7 @@ const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!
 const SERVICE_ROLE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
 const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY')!
 const ADMIN_EMAIL = Deno.env.get('ADMIN_EMAIL')!
-// Remitente: para pruebas vale onboarding@resend.dev; con dominio propio cámbialo por un secreto.
+// Remitente: para pruebas vale onboarding@resend.dev; con dominio propio define el secreto REPORT_FROM_EMAIL.
 const FROM_EMAIL = Deno.env.get('REPORT_FROM_EMAIL') ?? 'librOpinion <onboarding@resend.dev>'
 // Secreto compartido con el Database Webhook. Sin él, la función es un endpoint
 // abierto y cualquiera podría spamear tu correo de admin con contenido arbitrario.

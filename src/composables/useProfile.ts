@@ -119,8 +119,8 @@ export function useProfile() {
     }
 
     // Contadores (solo aceptados), citas (RLS las oculta si no puedo verlas), mi
-    // estado de seguimiento (none/pending/accepted) y si ESTA persona me ha
-    // solicitado seguirme, en paralelo.
+    // estado de seguimiento (none/pending/accepted), si ESTA persona me ha
+    // solicitado seguirme y los bloqueos en ambos sentidos, en paralelo.
     const [countsRes, quotesRes, myFollowRes, incomingRes, iBlockedRes, blockedByRes] =
       await Promise.all([
       // Contadores públicos vía RPC (la RLS de follows ya no expone el grafo).

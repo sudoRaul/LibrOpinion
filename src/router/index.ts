@@ -103,7 +103,7 @@ router.beforeEach((to) => {
     return { name: 'login' }
   }
 
-  // Con sesión intentando ver login/signup → al feed.
+  // Con sesión intentando ver una página de invitado (landing, login, signup) → al feed.
   if (to.meta.guestOnly && auth.isAuthenticated) {
     return { name: 'feed' }
   }
