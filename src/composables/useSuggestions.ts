@@ -11,8 +11,6 @@ export type Suggestion = QueryData<typeof suggestionProbe>[number]
 
 // Estado singleton: el bloque "A quién seguir" del feed lo comparte toda la app.
 const suggestions = ref<Suggestion[]>([])
-const loading = ref(false)
-const loaded = ref(false)
 // Ids con follow en curso, para deshabilitar el botón sin bloquear a los demás.
 const busy = ref<Set<string>>(new Set())
 
@@ -24,8 +22,6 @@ const busy = ref<Set<string>>(new Set())
 async function load() {
   const auth = useAuthStore()
   if (!auth.user) return
-
-  loading.value = true
 
   // A quién sigo ya y bloqueos (en ambos sentidos), para no sugerírmelos.
   const [{ data: follows }, { data: blocks }] = await Promise.all([
@@ -51,8 +47,6 @@ async function load() {
     .limit(7)
 
   suggestions.value = data ?? []
-  loaded.value = true
-  loading.value = false
 }
 
 /** Sigue a un perfil sugerido: optimista (lo quita de la lista) y con revert. */
@@ -97,5 +91,5 @@ function isBusy(id: string): boolean {
 }
 
 export function useSuggestions() {
-  return { suggestions, loading, loaded, load, follow, isBusy }
+  return { suggestions, load, follow, isBusy }
 }

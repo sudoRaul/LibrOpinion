@@ -15,7 +15,6 @@ export type FollowRequest = QueryData<typeof requestProbe>[number]
 const requests = ref<FollowRequest[]>([])
 const count = ref(0)
 const loading = ref(false)
-const loaded = ref(false)
 
 async function load() {
   const auth = useAuthStore()
@@ -29,7 +28,6 @@ async function load() {
     .order('created_at', { ascending: false })
   requests.value = data ?? []
   count.value = requests.value.length
-  loaded.value = true
   loading.value = false
 }
 
@@ -78,9 +76,8 @@ async function reject(followerId: string): Promise<boolean> {
 function reset() {
   requests.value = []
   count.value = 0
-  loaded.value = false
 }
 
 export function useFollowRequests() {
-  return { requests, count, loading, loaded, load, loadCount, accept, reject, reset }
+  return { requests, count, loading, load, loadCount, accept, reject, reset }
 }
