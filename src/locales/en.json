@@ -49,8 +49,8 @@
     },
     "err": {
       "invalidCredentials": "Incorrect email or password.",
-    "missingCredentials": "Enter your email and password.",
-    "emailSendFailed": "We couldn't send the confirmation email. Please try again in a few minutes.",
+      "missingCredentials": "Enter your email and password.",
+      "emailSendFailed": "We couldn't send the confirmation email. Please try again in a few minutes.",
       "alreadyRegistered": "That email is already registered.",
       "passwordShort": "The password must be at least 8 characters.",
       "invalidEmail": "The email is not valid.",
@@ -58,7 +58,7 @@
       "usernameTaken": "That username is already taken.",
       "usernameFormat": "Use between 3 and 30 characters: letters, numbers and underscore (_) only.",
       "noSession": "There is no active session.",
-    "updateFailed": "Couldn't save. Please try again.",
+      "updateFailed": "Couldn't save. Please try again.",
       "consentRequired": "You must accept the Terms and the Privacy Policy."
     }
   },

@@ -49,8 +49,8 @@
     },
     "err": {
       "invalidCredentials": "Email o contraseña incorrectos.",
-    "missingCredentials": "Introduce tu email y tu contraseña.",
-    "emailSendFailed": "No se pudo enviar el correo de confirmación. Inténtalo de nuevo en unos minutos.",
+      "missingCredentials": "Introduce tu email y tu contraseña.",
+      "emailSendFailed": "No se pudo enviar el correo de confirmación. Inténtalo de nuevo en unos minutos.",
       "alreadyRegistered": "Ese email ya está registrado.",
       "passwordShort": "La contraseña debe tener al menos 8 caracteres.",
       "invalidEmail": "El email no es válido.",
@@ -58,7 +58,7 @@
       "usernameTaken": "Ese nombre de usuario ya está en uso.",
       "usernameFormat": "Usa entre 3 y 30 caracteres: solo letras, números y guion bajo (_).",
       "noSession": "No hay ninguna sesión activa.",
-    "updateFailed": "No se pudo guardar. Inténtalo de nuevo.",
+      "updateFailed": "No se pudo guardar. Inténtalo de nuevo.",
       "consentRequired": "Debes aceptar los Términos y la Política de Privacidad."
     }
   },
