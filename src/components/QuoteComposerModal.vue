@@ -3,13 +3,13 @@ import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { Book } from '../composables/useBooks'
 import { useQuotes } from '../composables/useQuotes'
-import { useFeed, type FeedQuote } from '../composables/useFeed'
+import { useFeed } from '../composables/useFeed'
 import BookSelect from './BookSelect.vue'
 
 const { t } = useI18n()
 
 const props = defineProps<{ open: boolean }>()
-const emit = defineEmits<{ close: []; published: [quote: FeedQuote] }>()
+const emit = defineEmits<{ close: [] }>()
 
 const { createQuote } = useQuotes()
 const { prependQuote } = useFeed()
@@ -84,7 +84,6 @@ async function submit() {
   }
   // Las citas privadas no entran en el feed (timeline social); viven en tu perfil.
   if (!quote.is_private) prependQuote(quote)
-  emit('published', quote)
   emit('close')
 }
 </script>
