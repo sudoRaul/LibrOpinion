@@ -1,6 +1,10 @@
 // Edge Function: report-notification
 // Se dispara con un Database Webhook cuando se INSERTA una fila en `reports`.
 // Resuelve los usernames del reportante y del reportado y envía un correo al admin vía Resend.
+// Despliegue: npx supabase functions deploy report-notification (empaqueta _shared/).
+
+import { isAuthorizedWebhook } from '../_shared/webhook.ts'
+import { esc, sendWithResend } from '../_shared/email.ts'
 
 interface ReportRecord {
   id: string
@@ -51,27 +55,11 @@ async function fetchProfile(id: string): Promise<{ username: string | null; disp
   return rows[0] ?? { username: null, display_name: null }
 }
 
-function esc(s: string): string {
-  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-}
-
-// Comparación en tiempo constante (evita fugar el secreto por timing).
-function timingSafeEqual(a: string, b: string): boolean {
-  const enc = new TextEncoder()
-  const ab = enc.encode(a)
-  const bb = enc.encode(b)
-  if (ab.length !== bb.length) return false
-  let diff = 0
-  for (let i = 0; i < ab.length; i++) diff |= ab[i] ^ bb[i]
-  return diff === 0
-}
-
 Deno.serve(async (req) => {
   try {
     // Autenticación del webhook: solo el Database Webhook (que envía el header
     // secreto) puede invocar esta función. Falla cerrada si no hay secreto.
-    const provided = req.headers.get('x-webhook-secret') ?? ''
-    if (!WEBHOOK_SECRET || !timingSafeEqual(provided, WEBHOOK_SECRET)) {
+    if (!isAuthorizedWebhook(req, WEBHOOK_SECRET)) {
       return new Response('unauthorized', { status: 401 })
     }
 
@@ -116,24 +104,16 @@ Deno.serve(async (req) => {
       </div>
     `
 
-    const emailRes = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${RESEND_API_KEY}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        from: FROM_EMAIL,
-        to: [ADMIN_EMAIL],
-        subject,
-        html,
-      }),
+    const sent = await sendWithResend(RESEND_API_KEY, {
+      from: FROM_EMAIL,
+      to: [ADMIN_EMAIL],
+      subject,
+      html,
     })
 
-    if (!emailRes.ok) {
-      const body = await emailRes.text()
-      console.error('Resend error', emailRes.status, body)
-      return new Response(`resend error: ${emailRes.status}`, { status: 500 })
+    if (!sent.ok) {
+      console.error('Resend error', sent.status, sent.body)
+      return new Response(`resend error: ${sent.status}`, { status: 500 })
     }
 
     return new Response('ok', { status: 200 })
