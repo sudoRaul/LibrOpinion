@@ -270,12 +270,12 @@
     "reject": "Rechazar",
     "someone": "Alguien",
     "requestsCount": "{count} solicitud de seguimiento | {count} solicitudes de seguimiento",
-    "verb": {
-      "follow": "empezó a seguirte",
-      "like": "le dio me gusta a tu cita",
-      "comment": "comentó tu cita",
-      "follow_request": "quiere seguirte",
-      "follow_accepted": "aceptó tu solicitud"
+    "message": {
+      "follow": "{name} empezó a seguirte",
+      "like": "{name} le dio me gusta a tu cita",
+      "comment": "{name} comentó tu cita",
+      "follow_request": "{name} quiere seguirte",
+      "follow_accepted": "{name} aceptó tu solicitud"
     }
   },
   "profile": {

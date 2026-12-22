@@ -270,12 +270,12 @@
     "reject": "Decline",
     "someone": "Someone",
     "requestsCount": "{count} follow request | {count} follow requests",
-    "verb": {
-      "follow": "started following you",
-      "like": "liked your quote",
-      "comment": "commented on your quote",
-      "follow_request": "wants to follow you",
-      "follow_accepted": "accepted your request"
+    "message": {
+      "follow": "{name} started following you",
+      "like": "{name} liked your quote",
+      "comment": "{name} commented on your quote",
+      "follow_request": "{name} wants to follow you",
+      "follow_accepted": "{name} accepted your request"
     }
   },
   "profile": {

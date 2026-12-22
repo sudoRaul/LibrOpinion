@@ -86,9 +86,6 @@ function actorInitials(n: AppNotification): string {
     .join('')
     .toUpperCase()
 }
-function verb(n: AppNotification): string {
-  return t(`notifications.verb.${n.type}`)
-}
 
 async function onClickItem(n: AppNotification) {
   await markRead(n.id)
@@ -189,7 +186,9 @@ async function onClickItem(n: AppNotification) {
                   </span>
                   <span class="min-w-0 flex-1">
                     <span class="block text-sm text-stone-800 dark:text-stone-200">
-                      <span class="font-semibold">{{ actorName(n) }}</span> {{ verb(n) }}
+                      <i18n-t :keypath="`notifications.message.${n.type}`" scope="global">
+                        <template #name><span class="font-semibold">{{ actorName(n) }}</span></template>
+                      </i18n-t>
                     </span>
                     <span class="mt-0.5 block text-xs text-stone-400 dark:text-stone-500">{{ timeAgo(n.created_at) }}</span>
                   </span>
@@ -235,8 +234,9 @@ async function onClickItem(n: AppNotification) {
 
                 <span class="min-w-0 flex-1">
                   <span class="text-sm text-stone-800 dark:text-stone-200">
-                    <span class="font-semibold">{{ actorName(n) }}</span>
-                    {{ ' ' + verb(n) }}
+                    <i18n-t :keypath="`notifications.message.${n.type}`" scope="global">
+                      <template #name><span class="font-semibold">{{ actorName(n) }}</span></template>
+                    </i18n-t>
                   </span>
                   <span
                     v-if="n.quote?.content"

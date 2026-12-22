@@ -237,7 +237,9 @@ function onProfileUpdated(newUsername: string) {
           class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 dark:border-emerald-900/50 dark:bg-emerald-950/30"
         >
           <p class="text-sm text-emerald-900 dark:text-emerald-200">
-            <span class="font-semibold">@{{ profile.username }}</span> {{ t('notifications.verb.follow_request') }}
+            <i18n-t keypath="notifications.message.follow_request" scope="global">
+              <template #name><span class="font-semibold">@{{ profile.username }}</span></template>
+            </i18n-t>
           </p>
           <div class="flex flex-none gap-2">
             <button
