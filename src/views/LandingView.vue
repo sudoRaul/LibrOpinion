@@ -47,7 +47,7 @@ onBeforeUnmount(() => observer?.disconnect())
 
 <template>
   <div class="relative min-h-screen overflow-hidden bg-linear-to-b from-stone-50 via-amber-50/30 to-stone-100 text-stone-800 dark:from-stone-950 dark:via-stone-900 dark:to-stone-950 dark:text-stone-200">
-    <!-- Manchas de color de fondo (sutiles: dos, no tres) -->
+    <!-- Manchas de color de fondo (sutiles) -->
     <div class="pointer-events-none absolute inset-0 -z-10">
       <div class="lo-blob absolute -left-24 -top-24 h-96 w-96 rounded-full bg-emerald-200/30 blur-3xl dark:bg-emerald-500/10"></div>
       <div class="lo-blob absolute -right-32 top-40 h-112 w-112 rounded-full bg-amber-200/25 blur-3xl dark:bg-amber-500/10" style="animation-delay: -6s"></div>

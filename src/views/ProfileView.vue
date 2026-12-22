@@ -62,7 +62,7 @@ async function onFollowClick() {
   }
 }
 
-// Menú ⋯ del perfil (bloquear).
+// Menú ⋯ del perfil (reportar / bloquear).
 const menuOpen = ref(false)
 const menuRoot = ref<HTMLElement | null>(null)
 function onMenuDocClick(e: MouseEvent) {
@@ -334,7 +334,7 @@ function onProfileUpdated(newUsername: string) {
                 <template v-else>{{ profile.is_private ? t('profile.requestFollow') : t('profile.follow') }}</template>
               </button>
 
-              <!-- Menú ⋯ (bloquear) -->
+              <!-- Menú ⋯ (reportar / bloquear) -->
               <div v-if="!iBlockedThem" class="relative" @click.stop>
                 <button
                   class="rounded-lg p-2 text-stone-500 transition-colors hover:bg-stone-100 hover:text-stone-800 dark:text-stone-400 dark:hover:bg-stone-800 dark:hover:text-stone-200"

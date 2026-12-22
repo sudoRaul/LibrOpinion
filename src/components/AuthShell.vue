@@ -16,7 +16,7 @@ defineProps<{ title: string; subtitle?: string }>()
       <div class="lo-blob absolute -right-24 top-40 h-96 w-96 rounded-full bg-amber-200/25 blur-3xl dark:bg-amber-500/10" style="animation-delay: -6s"></div>
     </div>
 
-    <!-- Barra superior: logo + toggle -->
+    <!-- Barra superior: logo + idioma + tema -->
     <header class="mx-auto flex w-full max-w-5xl items-center justify-between px-6 py-6">
       <RouterLink to="/" class="flex items-center gap-2">
         <svg class="h-7 w-7 text-emerald-700 dark:text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
