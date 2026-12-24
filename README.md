@@ -113,6 +113,7 @@ Built as a full-stack project with **Vue 3 + TypeScript** on the front and **Sup
 | **Backend** | Supabase — PostgreSQL, Auth, Row-Level Security, Realtime, Storage |
 | **Serverless** | Supabase Edge Functions (Deno) + **Resend** for transactional email |
 | **Edge/OG** | Netlify Edge Function for Open Graph tags |
+| **Testing** | Vitest (unit) · pgTAP via the Supabase CLI (RLS policies) |
 
 ---
 
@@ -158,6 +159,18 @@ flowchart LR
 
 ---
 
+## 🧪 Testing
+
+```bash
+npm test                 # Vitest: router guards, comment pagination & realtime
+npx supabase db start    # local Postgres in Docker, with every migration applied
+npm run test:db          # pgTAP: RLS visibility rules (local database only)
+```
+
+The pgTAP suite checks the security boundary directly in Postgres: private quotes, private accounts and follow requests, blocks, bans, privileged profile columns and anonymous access. It runs inside a transaction that is rolled back, so it leaves no data behind.
+
+---
+
 ## 🗺️ Roadmap
 
 - [x] Auth (email + Google), feed, quotes, profiles, follows
@@ -167,6 +180,7 @@ flowchart LR
 - [x] Blocking, reports, bans, admin panel & email notifications
 - [x] Share-as-image & public Open Graph permalinks
 - [x] Bilingual UI (English / Spanish) with in-app settings
+- [x] Automated tests (Vitest + pgTAP for RLS)
 - [ ] Verify OG previews on the live Netlify deployment
 - [ ] Verified sending domain (send moderation emails to any user)
 - [ ] Custom domain (Hostinger)
